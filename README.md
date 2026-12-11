@@ -1,5 +1,3 @@
-# INDER
-horario, a partir del dataset abierto de oferta institucional.
 # Canas al Aire por comuna
 
 Tablero de la oferta de **Canas al Aire** (INDER Medellín): cuántos grupos hay por comuna y cuántos tienen horario registrado.
