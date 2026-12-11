@@ -1,37 +1,61 @@
-# Canas al Aire por comuna
+Oferta institucional del INDER Medellín: de los datos a la decisión
 
-Tablero de la oferta de **Canas al Aire** (INDER Medellín): cuántos grupos hay por comuna y cuántos tienen horario registrado.
+Proyecto del curso Análisis de Datos Intermedio (EstudIA). Usa el conjunto abierto Oferta institucional activa del INDER Medellín (datos.gov.co, código kvs2-zsr7).
 
-**Decisión que apoya:** dónde abrir o reasignar grupos. Usuario (supuesto): la coordinación de la estrategia.
+1. Qué decisión apoya
 
-## Archivos
-| Archivo | Qué es |
-|---|---|
-| `index.html` | Dashboard. Lee la API al abrirlo; si falla, muestra una muestra parcial |
-| `actualizar.py` | Descarga todo y regenera el CSV y el Excel |
-| `oferta_canas.xlsx` | Resumen con fórmulas y gráfico, datos y notas |
-| `data/oferta_canas.csv` | Filas procesadas, con su motivo de revisión |
-| `flujo_canas.ipynb` | Flujo paso a paso con controles (Colab) |
+La coordinación de Canas al Aire (supuesto) mira cada mes cuántos grupos activos hay por comuna, para decidir dónde abrir grupos nuevos o reasignar formadores.
 
-## Uso
-```bash
-pip install requests openpyxl
-python actualizar.py
-```
-Dashboard: abre `index.html`, o publícalo con GitHub Pages (*Settings › Pages › Deploy from a branch*).
+2. Qué es una fila
 
-## Reglas de datos
-- Fuente: <https://www.datos.gov.co/resource/kvs2-zsr7.json>. Una fila es una oferta; clave `id`.
-- Estrategia `CANAS AL AIRE`, vigencia 2024 según `fecha_inicial`.
-- Van a revisión: varias comunas o comuna desconocida, estado o fechas inválidas, horario fuera de 05:00–22:00 y los ids 370–375 (posibles copias).
-- No se guardan nombres de formadores ni gestores. Las coordenadas no se usan.
+Una oferta: un grupo o clase del INDER, en un escenario, con fechas de inicio y fin. No hay valor para sumar: se cuentan ofertas.
 
-## Estado de los datos versionados
-El CSV y el Excel incluidos son una **muestra parcial** (149 ofertas, ids 67 a 450, 10-12-2026): 137 válidas, 41 con horario (30 %), 122 sesiones semanales y ninguna activa. No representan el total de la ciudad. Ejecuta `actualizar.py` antes de sacar conclusiones.
+3. Qué pasó con los datos (extracción del 11 dic 2026)
+Paso	Filas
+Descargadas de la API (4 páginas de 5.000, orden :id)	15.265
+Después de quitar filas idénticas (distinct, staging)	8.460
+Ofertas únicas (ids distintos)	7.811
+Ids que siguen repetidos después del staging	649
 
-Prueba de aceptación (ids 309, 315, 316, 322, 324, 325, 329, 331): 7 válidas, 1 en revisión, 4 con horario, 12 sesiones.
+La descarga cubre el 100 % de la fuente (15.265 de 15.265).
 
-## Pendientes
-- Frecuencia de actualización de la fuente.
-- Significado exacto de «Inactivo».
-- Tratamiento de ofertas en varias sedes.
+4. Hallazgo principal: el control C2 falla
+
+El notebook tiene 4 controles. Tres pasan (no vacío, estado permitido, relación con disciplina). El C2 (único) encuentra 649 ids repetidos, por eso el flujo se detiene y no publica.
+
+Por qué se repiten (en 649 ids con versiones distintas):
+
+530 solo cambian la fecha_final.
+100 cambian el escenario (el mismo grupo aparece en dos sedes).
+El resto cambia comuna, disciplina o fecha inicial.
+
+Regla propuesta: una oferta = un id. Si hay dos versiones, se deja la de fecha final más reciente. Esto debe confirmarlo la fuente (INDER).
+
+5. Otros problemas encontrados
+Comunas mal escritas: 183 filas traen la comuna repetida («Laureles - Laureles») o dos comunas distintas. Hay 132 filas «Otros» (Bello, Barbosa…).
+Vencidas pero «Activo»: 162 ofertas únicas ya pasaron su fecha final (septiembre a noviembre) y siguen activas.
+Sin horarios: esta extracción no trae lunes a domingo, así que no se pueden calcular los indicadores 2 y 3 del cuaderno.
+Todo llega como texto: el staging lo convierte a fecha y minúsculas.
+6. Resultados para Canas al Aire (ofertas únicas)
+939 ofertas (1.877 filas antes de quitar repetidos).
+Más oferta: Robledo 78, Manrique 72, Aranjuez 71, Belén 70.
+Menos oferta: El Poblado 8, Palmitas 7.
+0 ofertas vencidas.
+7. Qué falta y cómo completarlo
+Falta	Cómo se completa
+Columnas lunes a domingo (horarios)	Agregarlas al select de la extracción (E5, celda 4). Con ellas salen los indicadores 2 y 3
+Qué significa que una oferta esté repetida	Preguntar al INDER o revisar los metadatos del portal
+Cada cuánto se actualiza la fuente	Metadatos de datos.gov.co
+Población por comuna (DANE)	Cruzar con dim_comuna para medir oferta por cada 1.000 personas
+Inscritos y asistencia	Pedir acceso; no es público
+Normalizar dim_comuna	Separar «A - B» en filas de revisión; unir «Otros» aparte
+Corregir el staging	Quitar vestigios de contratos (textos y nombres de otro conjunto)
+8. Archivos
+README.md: este documento.
+Presentación (deck) de 9 diapositivas.
+Tablero (HTML) con filtro por estrategia.
+banco06_kvs2-zsr7_*.json: datos crudos con procedencia, sin modificar.
+9. Cómo repetirlo
+Abrir el notebook y ejecutar la celda 1 (Drive) y la celda 4 (extraer).
+Ejecutar staging, dimensiones y hecho (celdas 5 a 11).
+Ejecutar correr_flujo(ENTRADA). Si C2 falla, se detiene: es lo esperado hasta aplicar la regla de la sección 4.
