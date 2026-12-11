@@ -50,12 +50,3 @@ Población por comuna (DANE)	Cruzar con dim_comuna para medir oferta por cada 1.
 Inscritos y asistencia	Pedir acceso; no es público
 Normalizar dim_comuna	Separar «A - B» en filas de revisión; unir «Otros» aparte
 Corregir el staging	Quitar vestigios de contratos (textos y nombres de otro conjunto)
-8. Archivos
-README.md: este documento.
-Presentación (deck) de 9 diapositivas.
-Tablero (HTML) con filtro por estrategia.
-banco06_kvs2-zsr7_*.json: datos crudos con procedencia, sin modificar.
-9. Cómo repetirlo
-Abrir el notebook y ejecutar la celda 1 (Drive) y la celda 4 (extraer).
-Ejecutar staging, dimensiones y hecho (celdas 5 a 11).
-Ejecutar correr_flujo(ENTRADA). Si C2 falla, se detiene: es lo esperado hasta aplicar la regla de la sección 4.
